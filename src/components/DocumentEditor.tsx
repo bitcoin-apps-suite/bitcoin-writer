@@ -47,26 +47,51 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
   // Load document when propDocument changes
   useEffect(() => {
     if (propDocument) {
-      // Load the selected document
-      setCurrentDocument({
-        id: propDocument.id,
-        title: propDocument.title,
-        content: propDocument.content || '',
-        metadata: {
-          created_at: propDocument.created_at,
-          updated_at: propDocument.updated_at,
-          author: propDocument.author || '',
-          encrypted: propDocument.encrypted || false,
-          word_count: propDocument.word_count || 0,
-          character_count: propDocument.character_count || 0,
-          storage_method: propDocument.storage_method,
-          blockchain_tx: propDocument.blockchain_tx,
-          storage_cost: propDocument.storage_cost
+      // Check if it's the PDF document
+      if (propDocument.id === 'bap-executive-summary') {
+        // For PDF, we'll show it in an iframe
+        const pdfDoc = {
+          id: propDocument.id,
+          title: propDocument.title,
+          content: '', // PDF content handled separately
+          metadata: {
+            created_at: propDocument.created_at,
+            updated_at: propDocument.updated_at,
+            author: propDocument.author || '',
+            encrypted: propDocument.encrypted || false,
+            word_count: propDocument.word_count || 0,
+            character_count: propDocument.character_count || 0,
+            storage_method: propDocument.storage_method,
+            blockchain_tx: propDocument.blockchain_tx,
+            storage_cost: propDocument.storage_cost,
+            isPdf: true,
+            pdfUrl: '/documents/bap_executive_summary.pdf'
+          } as any
+        };
+        setCurrentDocument(pdfDoc);
+        setEditorContent('');
+      } else {
+        // Load the selected document
+        setCurrentDocument({
+          id: propDocument.id,
+          title: propDocument.title,
+          content: propDocument.content || '',
+          metadata: {
+            created_at: propDocument.created_at,
+            updated_at: propDocument.updated_at,
+            author: propDocument.author || '',
+            encrypted: propDocument.encrypted || false,
+            word_count: propDocument.word_count || 0,
+            character_count: propDocument.character_count || 0,
+            storage_method: propDocument.storage_method,
+            blockchain_tx: propDocument.blockchain_tx,
+            storage_cost: propDocument.storage_cost
+          }
+        });
+        setEditorContent(propDocument.content || '');
+        if (editorRef.current) {
+          editorRef.current.textContent = propDocument.content || '';
         }
-      });
-      setEditorContent(propDocument.content || '');
-      if (editorRef.current) {
-        editorRef.current.textContent = propDocument.content || '';
       }
     } else if (!isAuthenticated) {
       // Load from localStorage for guest users
@@ -80,18 +105,6 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
       }
     }
   }, [propDocument, isAuthenticated]);
-
-
-  // Auto-save interval
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (currentDocument && hasUnsavedChanges()) {
-        autoSave();
-      }
-    }, 30000); // Auto-save every 30 seconds
-
-    return () => clearInterval(interval);
-  }, [currentDocument]);
 
   // Listen for tokenize modal event
   useEffect(() => {
@@ -120,23 +133,6 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
   }, []);
 
 
-  const loadLocalDocument = () => {
-    // Load any auto-saved content from localStorage
-    const savedContent = localStorage.getItem('bitcoinWriter_localContent');
-    if (savedContent && editorRef.current) {
-      editorRef.current.innerHTML = savedContent;
-      updateCounts();
-    }
-  };
-
-  const saveToLocalStorage = () => {
-    if (editorRef.current) {
-      const content = editorRef.current.innerHTML;
-      localStorage.setItem('bitcoinWriter_localContent', content);
-      localStorage.setItem('bitcoinWriter_lastSaved', Date.now().toString());
-    }
-  };
-
   const updateCounts = useCallback(() => {
     if (!editorRef.current) return;
 
@@ -159,6 +155,62 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
     setEditorContent(html);
   }, []);
 
+  const loadLocalDocument = useCallback(() => {
+    // Load any auto-saved content from localStorage
+    const savedContent = localStorage.getItem('bitcoinWriter_localContent');
+    if (savedContent && editorRef.current) {
+      editorRef.current.innerHTML = savedContent;
+      updateCounts();
+    }
+  }, [updateCounts]);
+
+  // Handle document changes (load local or clear editor)
+  useEffect(() => {
+    if (propDocument) {
+      // Load existing document
+      const docData: DocumentData = {
+        id: propDocument.id,
+        title: propDocument.title,
+        content: propDocument.content || '',
+        metadata: {
+          created_at: propDocument.created_at,
+          updated_at: propDocument.updated_at,
+          author: propDocument.author || '',
+          encrypted: propDocument.encrypted || false,
+          word_count: propDocument.word_count || 0,
+          character_count: propDocument.character_count || 0,
+          storage_method: propDocument.storage_method,
+          blockchain_tx: propDocument.blockchain_tx,
+          storage_cost: propDocument.storage_cost
+        }
+      };
+      setCurrentDocument(docData);
+      setEditorContent(propDocument.content || '');
+      if (editorRef.current) {
+        editorRef.current.innerHTML = propDocument.content || '';
+      }
+      updateCounts();
+    } else if (!isAuthenticated) {
+      // Load from localStorage for guest users
+      loadLocalDocument();
+    } else {
+      // Clear editor for new document
+      setCurrentDocument(null);
+      setEditorContent('');
+      if (editorRef.current) {
+        editorRef.current.textContent = '';
+      }
+    }
+  }, [propDocument, isAuthenticated, loadLocalDocument, updateCounts]);
+
+  const saveToLocalStorage = () => {
+    if (editorRef.current) {
+      const content = editorRef.current.innerHTML;
+      localStorage.setItem('bitcoinWriter_localContent', content);
+      localStorage.setItem('bitcoinWriter_lastSaved', Date.now().toString());
+    }
+  };
+
   const updateCursorPosition = useCallback(() => {
     const selection = window.getSelection();
     if (selection && selection.rangeCount > 0) {
@@ -176,11 +228,11 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
     }
   }, []);
 
-  const hasUnsavedChanges = (): boolean => {
+  const hasUnsavedChanges = useCallback((): boolean => {
     if (!editorRef.current || !currentDocument) return false;
     const currentContent = editorRef.current.innerHTML;
     return currentContent !== currentDocument.content;
-  };
+  }, [currentDocument]);
 
   const newDocument = async () => {
     if (hasUnsavedChanges()) {
@@ -331,7 +383,7 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
     }
   };
 
-  const autoSave = async () => {
+  const autoSave = useCallback(async () => {
     if (!editorRef.current) return;
 
     // For guest users, just save to local storage
@@ -347,12 +399,12 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
 
     try {
       setAutoSaveStatus('💾 Auto-saving to blockchain...');
-      
+
       const content = editorRef.current.innerHTML;
       const title = extractTitleFromContent(content) || currentDocument.title;
-      
+
       await documentService.updateDocument(currentDocument.id, title, content, selectedStorageOption?.id as any);
-      
+
       setCurrentDocument(prev => prev ? {
         ...prev,
         title,
@@ -361,7 +413,7 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
         wordCount,
         charCount
       } : null);
-      
+
       setAutoSaveStatus('✅ Auto-saved to blockchain');
       setTimeout(() => setAutoSaveStatus(''), 2000);
     } catch (error) {
@@ -369,8 +421,18 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
       setAutoSaveStatus('❌ Auto-save failed');
       setTimeout(() => setAutoSaveStatus(''), 3000);
     }
-  };
+  }, [isAuthenticated, currentDocument, documentService, selectedStorageOption, wordCount, charCount]);
 
+  // Auto-save interval
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (currentDocument && hasUnsavedChanges()) {
+        autoSave();
+      }
+    }, 30000); // Auto-save every 30 seconds
+
+    return () => clearInterval(interval);
+  }, [currentDocument, autoSave, hasUnsavedChanges]);
 
   const extractTitleFromContent = (html: string): string => {
     const tempDiv = document.createElement('div');
@@ -679,26 +741,48 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
       </div>
 
       <div className="editor-container">
-        <div
-          ref={editorRef}
-          className="editor"
-          contentEditable
-          spellCheck
-          onInput={updateCounts}
-          onKeyUp={updateCursorPosition}
-          onClick={updateCursorPosition}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          suppressContentEditableWarning
-        >
-          <p>Start writing...</p>
-        </div>
+        {currentDocument?.metadata && (currentDocument.metadata as any).isPdf ? (
+          <iframe
+            src={(currentDocument.metadata as any).pdfUrl}
+            style={{
+              width: '100%',
+              height: '100%',
+              border: 'none',
+              backgroundColor: '#fff'
+            }}
+            title={currentDocument.title}
+          />
+        ) : (
+          <div
+            ref={editorRef}
+            className="editor"
+            contentEditable
+            spellCheck
+            onInput={updateCounts}
+            onKeyUp={updateCursorPosition}
+            onClick={updateCursorPosition}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            suppressContentEditableWarning
+          >
+            <p>Start writing...</p>
+          </div>
+        )}
       </div>
 
       <div className="status-bar">
-        <span>{cursorPosition}</span>
-        <span className="auto-save-status">{autoSaveStatus}</span>
-        <span>{currentDocument?.title || 'Untitled'}</span>
+        {currentDocument?.metadata && (currentDocument.metadata as any).isPdf ? (
+          <>
+            <span>📑 PDF Document</span>
+            <span>{currentDocument?.title || 'Untitled'}</span>
+          </>
+        ) : (
+          <>
+            <span>{cursorPosition}</span>
+            <span className="auto-save-status">{autoSaveStatus}</span>
+            <span>{currentDocument?.title || 'Untitled'}</span>
+          </>
+        )}
       </div>
 
       
