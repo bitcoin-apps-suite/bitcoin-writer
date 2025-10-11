@@ -48,7 +48,7 @@ const AuthorPage: React.FC = () => {
         handcashHandle: '$b0ase',
         avatar: '/images/b0ase-logo.jpeg',
         bio: 'Creator and lead developer of Bitcoin Writer. Passionate about decentralized publishing and the future of content monetization.',
-        longBio: 'b0ase is the visionary creator behind Bitcoin Writer, a revolutionary platform that transforms how content creators monetize their work. With over a decade of experience in blockchain technology and digital publishing, b0ase has been at the forefront of the Web3 content revolution. Their work focuses on creating sustainable economic models for creators while empowering readers to invest directly in the content they value.',
+        longBio: 'b0ase is the visionary creator behind Bitcoin Writer, a revolutionary platform that transforms how content creators monetize their work. With over a decade of experience in blockchain technology and digital publishing, b0ase has been at the forefront of the Web3 content revolution. His work focuses on creating sustainable economic models for creators while empowering readers to invest directly in the content they value.',
         articlesCount: 3,
         totalShares: 15420000,
         joinDate: '2024-01-15',
@@ -57,7 +57,7 @@ const AuthorPage: React.FC = () => {
             id: '1',
             title: 'The Future of Digital Publishing',
             description: 'How blockchain technology is revolutionizing content creation and monetization',
-            thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=250&fit=crop&crop=center',
+            thumbnail: 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=250&fit=crop&crop=center',
             readTime: 8,
             engagement: 1520,
             publishDate: '2024-10-01',
@@ -71,7 +71,7 @@ const AuthorPage: React.FC = () => {
             id: '7',
             title: 'Crypto Content Monetization',
             description: 'How to earn Bitcoin through content creation and publishing',
-            thumbnail: 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=400&h=250&fit=crop&crop=center',
+            thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop&crop=center',
             readTime: 9,
             engagement: 1890,
             publishDate: '2024-09-15',
@@ -85,7 +85,7 @@ const AuthorPage: React.FC = () => {
             id: '12',
             title: 'Web3 Publishing Future',
             description: 'The next frontier of digital content creation',
-            thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=250&fit=crop&crop=center',
+            thumbnail: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop&crop=center',
             readTime: 14,
             engagement: 2890,
             publishDate: '2024-08-20',
@@ -237,7 +237,14 @@ const AuthorPage: React.FC = () => {
               <div key={article.id} className="article-card">
                 <Link to={getArticleUrl(article.title, article.id)} className="article-link">
                   <div className="article-thumbnail">
-                    <img src={article.thumbnail} alt={article.title} />
+                    <img 
+                      src={article.thumbnail} 
+                      alt={article.title}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=250&fit=crop&crop=center';
+                      }}
+                    />
                     <div className="article-overlay">
                       <div className="share-price-display">
                         <span className="share-price">{formatPrice(article.sharePrice)}</span>
