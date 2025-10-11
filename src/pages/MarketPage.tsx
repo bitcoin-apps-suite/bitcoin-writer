@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getArticleUrl } from '../utils/slugUtils';
-import './MarketPage.css';
-
+import WeatherWidget from '../components/WeatherWidget';
+import StockTickerCard from '../components/StockTickerCard';
+import AdCard from '../components/AdCard';
+import './MarketBodyPage.css';
 
 interface FeaturedContent {
   id: string;
@@ -22,7 +24,38 @@ interface FeaturedContent {
 
 const MarketPage: React.FC = () => {
   const [selectedContent, setSelectedContent] = useState<FeaturedContent | null>(null);
+  const [bsvPrice, setBsvPrice] = useState<number>(40.50); // Default BSV price in USD
 
+  // Fetch real BSV price from CoinGecko
+  useEffect(() => {
+    const fetchBSVPrice = async () => {
+      try {
+        const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin-sv&vs_currencies=usd');
+        const data = await response.json();
+        if (data['bitcoin-sv'] && data['bitcoin-sv'].usd) {
+          setBsvPrice(data['bitcoin-sv'].usd);
+        }
+      } catch (error) {
+        console.log('Failed to fetch BSV price, using default:', error);
+      }
+    };
+
+    fetchBSVPrice();
+    // Update price every 5 minutes
+    const interval = setInterval(fetchBSVPrice, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Calculate BSV amount from USD price
+  const calculateBSVAmount = (usdPrice: number): number => {
+    return usdPrice / bsvPrice;
+  };
+
+  // Format BSV amount for display
+  const formatBSVAmount = (usdPrice: number): string => {
+    const bsvAmount = calculateBSVAmount(usdPrice);
+    return bsvAmount.toFixed(6);
+  };
 
   const featuredContent: FeaturedContent[] = [
     {
@@ -36,7 +69,7 @@ const MarketPage: React.FC = () => {
       readTime: 8,
       engagement: 1520,
       thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=250&fit=crop&crop=center',
-      price: 0.005,
+      price: 0.01,
       isTokenized: true,
       trending: true
     },
@@ -94,7 +127,7 @@ const MarketPage: React.FC = () => {
       readTime: 15,
       engagement: 3200,
       thumbnail: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=400&h=250&fit=crop&crop=center',
-      price: 0.008,
+      price: 0.01,
       isTokenized: true,
       trending: false
     },
@@ -123,7 +156,7 @@ const MarketPage: React.FC = () => {
       readTime: 9,
       engagement: 1890,
       thumbnail: 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=400&h=250&fit=crop&crop=center',
-      price: 0.006,
+      price: 0.01,
       isTokenized: true,
       trending: true
     },
@@ -152,7 +185,7 @@ const MarketPage: React.FC = () => {
       readTime: 13,
       engagement: 2100,
       thumbnail: 'https://images.unsplash.com/photo-1634704784915-aacf363b021f?w=400&h=250&fit=crop&crop=center',
-      price: 0.012,
+      price: 0.01,
       isTokenized: true,
       trending: true
     },
@@ -195,7 +228,7 @@ const MarketPage: React.FC = () => {
       readTime: 14,
       engagement: 2890,
       thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=250&fit=crop&crop=center',
-      price: 0.009,
+      price: 0.01,
       isTokenized: true,
       trending: false
     }
@@ -205,164 +238,210 @@ const MarketPage: React.FC = () => {
   const tokenizedContent = featuredContent.filter(content => content.isTokenized);
 
   return (
-    <div className="market-page">
-      <div className="market-header">
-        <div className="market-title-section">
-          <h1>📈 <span className="title-bitcoin-writer">Bitcoin Writer</span> <span className="title-market">Market</span></h1>
-          <p>Discover platforms, publish content, and monetize your writing</p>
+    <div className="market-body-page">
+      {/* Main content layout without sidebar constraints */}
+      <div className="market-body-layout">
+        {/* Left side - Article content */}
+        <div className="market-body-content">
+          {/* Featured Content Section */}
+          <section className="featured-section">
+            <h2>🔥 Trending Content</h2>
+            <div className="content-grid">
+              {trendingContent.map(content => (
+                <Link 
+                  key={content.id} 
+                  to={getArticleUrl(content.title, content.id)}
+                  className="content-card trending"
+                >
+                  <div className="content-thumbnail">
+                    <img src={content.thumbnail} alt={content.title} />
+                    <div className="content-badges">
+                      {content.trending && <span className="badge trending">🔥 Trending</span>}
+                      {content.isTokenized && <span className="badge tokenized">₿ Tokenized</span>}
+                    </div>
+                  </div>
+                  <div className="content-info">
+                    <h3>{content.title}</h3>
+                    <p>{content.description}</p>
+                    <div className="content-meta">
+                      <span className="author">{content.author}</span>
+                      <span className="platform">{content.platform}</span>
+                      <span className="read-time">{content.readTime} min read</span>
+                    </div>
+                    <div className="content-stats">
+                      <span className="engagement">👁 {content.engagement}</span>
+                      {content.price && (
+                        <div className="price-display">
+                          <span className="price-usd">${content.price?.toFixed(2) || '0.01'}</span>
+                          <span className="price-bsv">₿ {formatBSVAmount(content.price || 0.01)} BSV</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Tokenized Content Section */}
+          <section className="tokenized-section">
+            <h2>₿ Tokenized Publications</h2>
+            <div className="content-grid">
+              {tokenizedContent.map(content => (
+                <Link 
+                  key={content.id} 
+                  to={getArticleUrl(content.title, content.id)}
+                  className="content-card tokenized"
+                >
+                  <div className="content-thumbnail">
+                    <img src={content.thumbnail} alt={content.title} />
+                    <div className="tokenized-overlay">
+                      <div className="token-price-display">
+                        <span className="token-price-usd">${content.price?.toFixed(2) || '0.01'}</span>
+                        <span className="token-price-bsv">₿ {formatBSVAmount(content.price || 0.01)} BSV</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="content-info">
+                    <h3>{content.title}</h3>
+                    <p>{content.description}</p>
+                    <div className="content-meta">
+                      <span className="author">{content.author}</span>
+                      <span className="platform">{content.platform}</span>
+                    </div>
+                    <div className="purchase-info">
+                      <span className="purchase-text">Click to view & purchase</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Quick Actions Section */}
+          <section className="quick-actions">
+            <h2>⚡ Quick Actions</h2>
+            <div className="actions-grid">
+              <div className="action-card">
+                <div className="action-icon">📝</div>
+                <h3>Create Article</h3>
+                <p>Start writing your next piece</p>
+                <button className="action-btn">Get Started</button>
+              </div>
+              <div className="action-card">
+                <div className="action-icon">₿</div>
+                <h3>Tokenize Content</h3>
+                <p>Convert your articles into tradeable assets</p>
+                <button className="action-btn">Learn How</button>
+              </div>
+              <div className="action-card">
+                <div className="action-icon">📊</div>
+                <h3>Analytics Dashboard</h3>
+                <p>Track performance of your content</p>
+                <button className="action-btn">View Stats</button>
+              </div>
+              <div className="action-card">
+                <div className="action-icon">🌐</div>
+                <h3>Platform Integration</h3>
+                <p>Connect with publishing platforms</p>
+                <button className="action-btn" onClick={() => window.location.href = '/platform'}>Manage Platforms</button>
+              </div>
+            </div>
+          </section>
+
+          {/* Market Insights */}
+          <section className="market-insights">
+            <h2>💡 Market Insights</h2>
+            <div className="insights-grid">
+              <div className="insight-card">
+                <h4>🔥 Trending Topics</h4>
+                <ul>
+                  <li>Blockchain Publishing</li>
+                  <li>Creator Economy</li>
+                  <li>Web3 Tools</li>
+                  <li>Digital Monetization</li>
+                  <li>Open Source Writing</li>
+                </ul>
+              </div>
+              <div className="insight-card">
+                <h4>📈 Growth Platforms</h4>
+                <ul>
+                  <li>Mirror.xyz (+45%)</li>
+                  <li>Substack (+32%)</li>
+                  <li>Bitcoin Writer (+28%)</li>
+                  <li>Ghost (+15%)</li>
+                  <li>Medium (+8%)</li>
+                </ul>
+              </div>
+              <div className="insight-card">
+                <h4>💰 Top Earners</h4>
+                <ul>
+                  <li>Tech Tutorials ($2,500/mo)</li>
+                  <li>Crypto Analysis ($1,800/mo)</li>
+                  <li>Business Guides ($1,200/mo)</li>
+                  <li>Personal Stories ($900/mo)</li>
+                  <li>How-to Guides ($750/mo)</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
         </div>
-        
-        <div className="market-stats">
-          <div className="stat-card">
-            <div className="stat-number">127</div>
-            <div className="stat-label">Active Writers</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">$45.2K</div>
-            <div className="stat-label">Monthly Revenue</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">2.1M</div>
-            <div className="stat-label">Total Views</div>
-          </div>
+
+        {/* Right side - Widget sidebar */}
+        <div className="market-body-sidebar">
+            <div className="widget-item">
+              <WeatherWidget />
+            </div>
+            <div className="widget-item">
+              <StockTickerCard />
+            </div>
+            <div className="widget-item">
+              <AdCard
+                type="banner"
+                title="Boost Your Writing Career"
+                description="Join thousands of writers earning Bitcoin through quality content creation"
+                imageUrl="https://images.unsplash.com/photo-1486312338219-ce68e2c6b7eb?w=400&h=250&fit=crop&crop=center"
+                actionText="Join Now"
+                brand="Bitcoin Writer"
+                sponsored={true}
+              />
+            </div>
+            <div className="widget-item">
+              <AdCard
+                type="product"
+                title="Premium Writing Tools"
+                description="Advanced editing features and analytics to improve your content performance"
+                imageUrl="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=250&fit=crop&crop=center"
+                actionText="Upgrade"
+                brand="WritePro"
+                sponsored={true}
+              />
+            </div>
+            <div className="widget-item">
+              <AdCard
+                type="service"
+                title="Editorial Services"
+                description="Professional editing and proofreading to make your content shine"
+                imageUrl="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400&h=250&fit=crop&crop=center"
+                actionText="Learn More"
+                brand="Editor Plus"
+                sponsored={true}
+              />
+            </div>
+            <div className="widget-item">
+              <AdCard
+                type="sponsored"
+                title="Crypto News Platform"
+                description="Stay updated with the latest cryptocurrency and blockchain developments"
+                imageUrl="https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=400&h=250&fit=crop&crop=center"
+                actionText="Subscribe"
+                brand="CoinDesk"
+                sponsored={true}
+              />
+            </div>
         </div>
       </div>
-
-      {/* Featured Content Section */}
-      <section className="featured-section">
-        <h2>🔥 Trending Content</h2>
-        <div className="content-grid">
-          {trendingContent.map(content => (
-            <Link 
-              key={content.id} 
-              to={getArticleUrl(content.title, content.id)}
-              className="content-card trending"
-            >
-              <div className="content-thumbnail">
-                <img src={content.thumbnail} alt={content.title} />
-                <div className="content-badges">
-                  {content.trending && <span className="badge trending">🔥 Trending</span>}
-                  {content.isTokenized && <span className="badge tokenized">₿ Tokenized</span>}
-                </div>
-              </div>
-              <div className="content-info">
-                <h3>{content.title}</h3>
-                <p>{content.description}</p>
-                <div className="content-meta">
-                  <span className="author">{content.author}</span>
-                  <span className="platform">{content.platform}</span>
-                  <span className="read-time">{content.readTime} min read</span>
-                </div>
-                <div className="content-stats">
-                  <span className="engagement">👁 {content.engagement}</span>
-                  {content.price && <span className="price">₿ {content.price} BSV</span>}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Tokenized Content Section */}
-      <section className="tokenized-section">
-        <h2>₿ Tokenized Publications</h2>
-        <div className="content-grid">
-          {tokenizedContent.map(content => (
-            <Link 
-              key={content.id} 
-              to={getArticleUrl(content.title, content.id)}
-              className="content-card tokenized"
-            >
-              <div className="content-thumbnail">
-                <img src={content.thumbnail} alt={content.title} />
-                <div className="tokenized-overlay">
-                  <span className="token-price">₿ {content.price} BSV</span>
-                </div>
-              </div>
-              <div className="content-info">
-                <h3>{content.title}</h3>
-                <p>{content.description}</p>
-                <div className="content-meta">
-                  <span className="author">{content.author}</span>
-                  <span className="platform">{content.platform}</span>
-                </div>
-                <div className="purchase-info">
-                  <span className="purchase-text">Click to view & purchase</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-
-      {/* Quick Actions Section */}
-      <section className="quick-actions">
-        <h2>⚡ Quick Actions</h2>
-        <div className="actions-grid">
-          <div className="action-card">
-            <div className="action-icon">📝</div>
-            <h3>Create Article</h3>
-            <p>Start writing your next piece</p>
-            <button className="action-btn">Get Started</button>
-          </div>
-          <div className="action-card">
-            <div className="action-icon">₿</div>
-            <h3>Tokenize Content</h3>
-            <p>Convert your articles into tradeable assets</p>
-            <button className="action-btn">Learn How</button>
-          </div>
-          <div className="action-card">
-            <div className="action-icon">📊</div>
-            <h3>Analytics Dashboard</h3>
-            <p>Track performance of your content</p>
-            <button className="action-btn">View Stats</button>
-          </div>
-          <div className="action-card">
-            <div className="action-icon">🌐</div>
-            <h3>Platform Integration</h3>
-            <p>Connect with publishing platforms</p>
-            <button className="action-btn" onClick={() => window.location.href = '/platform'}>Manage Platforms</button>
-          </div>
-        </div>
-      </section>
-
-      {/* Market Insights */}
-      <section className="market-insights">
-        <h2>💡 Market Insights</h2>
-        <div className="insights-grid">
-          <div className="insight-card">
-            <h4>🔥 Trending Topics</h4>
-            <ul>
-              <li>Blockchain Publishing</li>
-              <li>Creator Economy</li>
-              <li>Web3 Tools</li>
-              <li>Digital Monetization</li>
-              <li>Open Source Writing</li>
-            </ul>
-          </div>
-          <div className="insight-card">
-            <h4>📈 Growth Platforms</h4>
-            <ul>
-              <li>Mirror.xyz (+45%)</li>
-              <li>Substack (+32%)</li>
-              <li>Bitcoin Writer (+28%)</li>
-              <li>Ghost (+15%)</li>
-              <li>Medium (+8%)</li>
-            </ul>
-          </div>
-          <div className="insight-card">
-            <h4>💰 Top Earners</h4>
-            <ul>
-              <li>Tech Tutorials ($2,500/mo)</li>
-              <li>Crypto Analysis ($1,800/mo)</li>
-              <li>Business Guides ($1,200/mo)</li>
-              <li>Personal Stories ($900/mo)</li>
-              <li>How-to Guides ($750/mo)</li>
-            </ul>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
