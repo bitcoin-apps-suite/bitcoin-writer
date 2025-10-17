@@ -1,13 +1,13 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background -->
-  <rect width="32" height="32" rx="6" fill="url(#gradient)"/>
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <rect width="200" height="200" rx="40" fill="url(#gradient)"/>
   
-  <!-- Simplified feather/quill -->
-  <path d="M8 24 Q13 8 24 10 Q20 14 17 20 L16 21 Q12 23 8 24 Z" fill="#2D3748"/>
+  <!-- Feather/Quill design -->
+  <path d="M50 150 Q80 40 150 50 Q120 80 100 120 L90 130 Q70 140 50 150 Z" fill="#2D3748" stroke="#2D3748" stroke-width="2"/>
   
   <!-- Feather details -->
-  <path d="M12 17 Q15 14 18 16" stroke="#2D3748" stroke-width="0.8" fill="none"/>
-  <path d="M13 20 Q16 18 19 19" stroke="#2D3748" stroke-width="0.8" fill="none"/>
+  <path d="M70 100 Q90 80 110 90" stroke="#2D3748" stroke-width="1.5" fill="none"/>
+  <path d="M80 120 Q95 105 115 110" stroke="#2D3748" stroke-width="1.5" fill="none"/>
   
   <!-- Gradient definition -->
   <defs>
