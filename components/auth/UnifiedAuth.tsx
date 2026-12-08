@@ -212,7 +212,7 @@ const UnifiedAuth: React.FC<UnifiedAuthProps> = ({
                 <div className="auth-benefits">
                   <h3>Why connect?</h3>
                   <p className="simple-explanation">
-                    Bitcoin Writer allows you to write documents directly on the blockchain, encrypt, timelock, publish, charge for access, post to Twitter, and backup to Google Drive or send via Gmail. Connect your HandCash wallet to receive payments, tokenize your documents and issue dividend bearing shares in the revenue they generate that can be independently traded on decentralized exchanges. MetaNet integration enables advanced blockchain features and app publishing.
+                    Bitcoin Writer allows you to write documents directly on the blockchain, encrypt, timelock, publish, charge for access, post to Twitter, and backup to Google Drive or send via Gmail. Connect your HandCash wallet to receive payments. MetaNet integration enables advanced blockchain features and app publishing.
                   </p>
                   
                   {!process.env.REACT_APP_GOOGLE_CLIENT_ID || process.env.REACT_APP_GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE' ? (
@@ -441,7 +441,7 @@ const UnifiedAuth: React.FC<UnifiedAuthProps> = ({
               <div className="auth-benefits">
                 <h3>Why connect?</h3>
                 <p className="simple-explanation">
-                  Bitcoin Writer allows you to write documents directly on the blockchain, encrypt, timelock, publish, charge for access, post to Twitter, and backup to Google Drive or send via Gmail. Connect your HandCash wallet to receive payments, tokenize your documents and issue dividend bearing shares in the revenue they generate that can be independently traded on decentralized exchanges. MetaNet integration enables advanced blockchain features and app publishing.
+                  Bitcoin Writer allows you to write documents directly on the blockchain, encrypt, timelock, publish, charge for access, post to Twitter, and backup to Google Drive or send via Gmail. Connect your HandCash wallet to receive payments. MetaNet integration enables advanced blockchain features and app publishing.
                 </p>
                 
                 <div className="topup-buttons-section">

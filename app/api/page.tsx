@@ -237,7 +237,7 @@ const ApiPage: React.FC = () => {
           {activeSection === 'payments' && (
             <section className="api-section">
               <h2>Payments & Monetization</h2>
-              <p>Handle payments and revenue sharing for your content.</p>
+              <p>Handle payments for your content.</p>
               
               <div className="api-endpoint">
                 <div className="endpoint-header">

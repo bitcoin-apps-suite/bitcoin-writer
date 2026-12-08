@@ -72,14 +72,6 @@ const EnhancedStorageModal: React.FC<EnhancedStorageModalProps> = ({
       cost: 0.001,
       pros: ['Sellable asset', 'Proven ownership', 'Marketplace integration'],
       cons: ['NFT market dependency', 'Higher minting cost']
-    },
-    {
-      id: 'file_shares' as StorageMethod,
-      name: 'Issue File Shares',
-      description: 'Create tokenized shares for monetization and revenue sharing',
-      cost: 0.002,
-      pros: ['Revenue sharing', 'Community ownership', 'Investment potential'],
-      cons: ['Complex tokenomics', 'Regulatory considerations']
     }
   ];
 
