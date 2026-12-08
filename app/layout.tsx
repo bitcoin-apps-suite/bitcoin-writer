@@ -62,7 +62,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <title>Bitcoin Writer</title>
-        <meta name="description" content="Encrypt, publish and sell shares in your work" />
+        <meta name="description" content="Encrypt, publish and charge for your work" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="alternate icon" type="image/svg+xml" href="/logo.svg" />
       </head>
