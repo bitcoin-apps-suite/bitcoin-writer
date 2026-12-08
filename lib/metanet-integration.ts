@@ -8,7 +8,7 @@ import { createAction, encrypt, decrypt, getPublicKey } from '@babbage/sdk';
 export class MetanetIntegration {
   private appName = 'Bitcoin Writer';
   private appVersion = '2.0.0';
-  private appDescription = 'Encrypt, publish and sell shares in your writing on the Bitcoin blockchain';
+  private appDescription = 'Encrypt, publish and charge for your writing on the Bitcoin blockchain';
   private appIcon = '/logo.svg';
   private appUrl = 'https://www.bitcoin-writer.com';
   
